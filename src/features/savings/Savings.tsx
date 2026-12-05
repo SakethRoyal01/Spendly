@@ -5,6 +5,7 @@ import { SavingsFormModal } from './SavingsFormModal';
 import { ContributeModal } from './ContributeModal';
 import { WithdrawModal } from './WithdrawModal';
 import { SavingsReminderBanner } from './SavingsReminderBanner';
+import { SavingsActivitySection } from './SavingsActivitySection';
 import { ExpenseFormModal } from '../expenses/ExpenseFormModal';
 import type { SavingsPot } from '../../types/finance';
 import { formatINR } from '../../shared/utils/currency';
@@ -14,12 +15,16 @@ import { Plus, PiggyBank, Target } from 'lucide-react';
 export const Savings: React.FC = () => {
   const {
     savingsPots,
+    savingsContributions,
+    savingsWithdrawals,
     accounts,
     totalSavingsBalance,
     createSavingsPot,
     updateSavingsPot,
     contributeToSavings,
     withdrawFromSavings,
+    updateSavingsContribution,
+    updateSavingsWithdrawal,
   } = useFinance();
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -169,6 +174,15 @@ export const Savings: React.FC = () => {
           ))}
         </div>
       )}
+
+      <SavingsActivitySection
+        pots={savingsPots}
+        accounts={accounts}
+        contributions={savingsContributions}
+        withdrawals={savingsWithdrawals}
+        onUpdateContribution={updateSavingsContribution}
+        onUpdateWithdrawal={updateSavingsWithdrawal}
+      />
 
       {/* Modals */}
       <SavingsFormModal
