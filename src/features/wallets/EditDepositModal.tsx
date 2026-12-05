@@ -43,7 +43,8 @@ const EditDepositForm: React.FC<EditDepositModalProps & { transaction: Transacti
       setError('Enter an amount greater than 0.');
       return;
     }
-    const selectedAccountId = destinationAccountId || accounts[0]?.id || '';\n    if (!selectedAccountId) {
+    const selectedAccountId = destinationAccountId || accounts[0]?.id || '';
+    if (!selectedAccountId) {
       setError('Select the wallet that received this money.');
       return;
     }
