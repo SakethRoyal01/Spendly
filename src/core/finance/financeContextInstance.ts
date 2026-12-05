@@ -38,6 +38,8 @@ export interface FinanceContextType {
   incomes: Transaction[];
   changeTransactions: Transaction[];
   savingsPots: SavingsPot[];
+  savingsContributions: SavingsContribution[];
+  savingsWithdrawals: SavingsWithdrawal[];
   budgets: Budget[];
   currentBudget: Budget | null;
   recurring: RecurringTransaction[];
@@ -91,6 +93,8 @@ export interface FinanceContextType {
   archiveSavingsPot: (id: string) => Promise<boolean>;
   contributeToSavings: (input: ContributeInput) => Promise<SavingsContribution>;
   withdrawFromSavings: (input: WithdrawInput) => Promise<SavingsWithdrawal>;
+  updateSavingsContribution: (id: string, updates: Partial<Pick<SavingsContribution, 'sourceAccountId' | 'amount' | 'date' | 'note'>>) => Promise<SavingsContribution>;
+  updateSavingsWithdrawal: (id: string, updates: Partial<Pick<SavingsWithdrawal, 'destinationAccountId' | 'amount' | 'date' | 'note'>>) => Promise<SavingsWithdrawal>;
   saveBudget: (budget: Omit<Budget, 'id' | 'createdAt' | 'updatedAt'>) => Promise<Budget>;
   createRecurring: (input: Omit<RecurringTransaction, 'id' | 'createdAt' | 'updatedAt'>) => Promise<RecurringTransaction>;
   updateRecurring: (id: string, updates: Partial<RecurringTransaction>) => Promise<RecurringTransaction>;
