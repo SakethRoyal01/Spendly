@@ -110,3 +110,62 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 html.dark input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(0.85);
 }
+
+
+/* Responsive safeguards for narrow phones and touch-first devices. */
+@layer base {
+  html {
+    width: 100%;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body,
+  #root {
+    width: 100%;
+    min-width: 320px;
+    max-width: 100%;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@media (max-width: 640px) {
+  main {
+    min-width: 0;
+    width: 100%;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+
+  /* Keep wide data views usable without forcing the whole page to overflow. */
+  .overflow-x-auto {
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Respect device safe areas around the fixed mobile navigation. */
+  .safe-area-pb {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
