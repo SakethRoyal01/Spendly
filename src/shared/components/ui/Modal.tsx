@@ -52,7 +52,7 @@ export const Modal: React.FC<ModalProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-2 sm:p-6 overflow-y-auto overscroll-contain">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -69,12 +69,12 @@ export const Modal: React.FC<ModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ duration: 0.16, ease: 'easeOut' }}
-            className={`relative w-full ${maxWidthStyles[maxWidth]} bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-3xl shadow-2xl z-10 overflow-hidden my-8`}
+            className={`relative w-full min-w-0 ${maxWidthStyles[maxWidth]} max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-2xl sm:rounded-3xl shadow-2xl z-10 my-2 sm:my-8`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
             {(title || subtitle) && (
-              <div className="flex items-start justify-between p-6 border-b border-[var(--border-subtle)]">
+              <div className="flex items-start justify-between gap-3 p-4 sm:p-6 border-b border-[var(--border-subtle)]">
                 <div>
                   {title && <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">{title}</h2>}
                   {subtitle && <p className="text-xs font-medium text-[var(--text-secondary)] mt-0.5">{subtitle}</p>}
@@ -91,7 +91,7 @@ export const Modal: React.FC<ModalProps> = ({
             )}
 
             {/* Body */}
-            <div className="p-6">{children}</div>
+            <div className="p-4 sm:p-6">{children}</div>
           </motion.div>
         </div>
       )}
