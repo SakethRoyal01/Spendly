@@ -71,6 +71,10 @@ export interface FinanceRepository {
   archiveSavingsPot(id: string): Promise<boolean>;
   contributeToSavings(input: ContributeInput): Promise<SavingsContribution>;
   withdrawFromSavings(input: WithdrawInput): Promise<SavingsWithdrawal>;
+  getSavingsContributions(): Promise<SavingsContribution[]>;
+  getSavingsWithdrawals(): Promise<SavingsWithdrawal[]>;
+  updateSavingsContribution(id: string, updates: Partial<Pick<SavingsContribution, 'sourceAccountId' | 'amount' | 'date' | 'note'>>): Promise<SavingsContribution>;
+  updateSavingsWithdrawal(id: string, updates: Partial<Pick<SavingsWithdrawal, 'destinationAccountId' | 'amount' | 'date' | 'note'>>): Promise<SavingsWithdrawal>;
 
   // Budgets
   getBudgets(): Promise<Budget[]>;
