@@ -26,7 +26,7 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ duration: 0.15 }}
-      className="group flex items-center justify-between py-3 px-2 border-b border-[var(--border-subtle)]/70 hover:bg-[var(--bg-hover)] rounded-lg transition-all"
+      className="group flex items-center justify-between gap-2 py-3 px-2 border-b border-[var(--border-subtle)]/70 hover:bg-[var(--bg-hover)] rounded-lg transition-all"
     >
       {/* Left Details */}
       <div className="flex items-center gap-3.5 min-w-0 pr-3">
@@ -45,17 +45,17 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
       </div>
 
       {/* Right: Amount & Actions */}
-      <div className="flex items-center gap-3 shrink-0">
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         <span className="font-journal text-base font-normal text-[var(--text-primary)] tabular-nums">
           {formatINR(expense.amount)}
         </span>
 
         {/* Action icons */}
-        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
           <button
             type="button"
             onClick={() => onEdit(expense)}
-            className="p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] rounded-md transition-colors cursor-pointer"
+            className="min-w-9 min-h-9 p-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] rounded-lg transition-colors cursor-pointer"
             title="Edit expense"
             aria-label="Edit expense"
           >
@@ -64,7 +64,7 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
           <button
             type="button"
             onClick={() => onDelete(expense)}
-            className="p-1.5 text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/10 rounded-md transition-colors cursor-pointer"
+            className="min-w-9 min-h-9 p-2 text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer"
             title="Delete expense"
             aria-label="Delete expense"
           >
