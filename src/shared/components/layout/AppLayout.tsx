@@ -23,7 +23,7 @@ export const AppLayout: React.FC = () => {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Mobile Top Header */}
-        <header className="md:hidden flex items-center justify-between px-5 py-3 bg-[var(--bg-main)] sticky top-0 z-30 border-b border-[var(--border-subtle)]">
+        <header className="md:hidden flex items-center justify-between px-3 min-[375px]:px-4 py-3 bg-[var(--bg-main)] sticky top-0 z-30 border-b border-[var(--border-subtle)]">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-[var(--bg-surface)] p-1 flex items-center justify-center shadow-xs border border-[var(--border-subtle)] overflow-hidden shrink-0">
               <img
@@ -80,7 +80,7 @@ export const AppLayout: React.FC = () => {
         </header>
 
         {/* Desktop Top Notification Bar */}
-        <div className="hidden md:flex items-center justify-end px-8 pt-6 pb-2">
+        <div className="hidden md:flex items-center justify-end px-5 lg:px-8 pt-6 pb-2">
           <button
             type="button"
             onClick={() => setIsNotificationOpen(true)}
@@ -99,7 +99,7 @@ export const AppLayout: React.FC = () => {
         </div>
 
         {/* Scrollable Center Canvas */}
-        <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-8 py-4 sm:py-6 pb-32 md:pb-16">
+        <main className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-3 min-[375px]:px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-[calc(7.5rem+env(safe-area-inset-bottom))] md:pb-16">
           <Outlet />
         </main>
       </div>

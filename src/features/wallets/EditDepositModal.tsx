@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Modal } from '../../shared/components/ui/Modal';
 import { Button } from '../../shared/components/ui/Button';
 import { ALL_INCOME_CATEGORIES, type Account, type IncomeCategory, type Transaction } from '../../types/finance';
@@ -19,30 +19,22 @@ interface EditDepositModalProps {
   }) => Promise<void>;
 }
 
-export const EditDepositModal: React.FC<EditDepositModalProps> = ({
+export const EditDepositModal: React.FC<EditDepositModalProps> = (props) => {
+  if (!props.transaction) return null;
+  return <EditDepositForm key={props.transaction.id} {...props} transaction={props.transaction} />;
+};
+
+const EditDepositForm: React.FC<EditDepositModalProps & { transaction: Transaction }> = ({
   isOpen, onClose, transaction, accounts, onSave,
 }) => {
-  const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState<IncomeCategory>('Other');
-  const [description, setDescription] = useState('');
-  const [date, setDate] = useState('');
-  const [destinationAccountId, setDestinationAccountId] = useState('');
-  const [note, setNote] = useState('');
+  const [amount, setAmount] = useState(() => String(transaction.amount));
+  const [category, setCategory] = useState<IncomeCategory>(() => (transaction.category as IncomeCategory) || 'Other');
+  const [description, setDescription] = useState(() => transaction.description || '');
+  const [date, setDate] = useState(() => transaction.date);
+  const [destinationAccountId, setDestinationAccountId] = useState(() => transaction.destinationAccountId || accounts[0]?.id || '');
+  const [note, setNote] = useState(() => transaction.note || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!transaction) return;
-    setAmount(String(transaction.amount));
-    setCategory((transaction.category as IncomeCategory) || 'Other');
-    setDescription(transaction.description || '');
-    setDate(transaction.date);
-    setDestinationAccountId(transaction.destinationAccountId || accounts[0]?.id || '');
-    setNote(transaction.note || '');
-    setError(null);
-  }, [transaction?.id, accounts]);
-
-  if (!transaction) return null;
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -51,7 +43,8 @@ export const EditDepositModal: React.FC<EditDepositModalProps> = ({
       setError('Enter an amount greater than 0.');
       return;
     }
-    if (!destinationAccountId) {
+    const selectedAccountId = destinationAccountId || accounts[0]?.id || '';
+    if (!selectedAccountId) {
       setError('Select the wallet that received this money.');
       return;
     }
@@ -97,7 +90,7 @@ export const EditDepositModal: React.FC<EditDepositModalProps> = ({
         </div>
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Wallet *</label>
-          <select required value={destinationAccountId} onChange={(e) => setDestinationAccountId(e.target.value)} className="w-full px-3 py-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)]">
+          <select required value={destinationAccountId || accounts[0]?.id || ''} onChange={(e) => setDestinationAccountId(e.target.value)} className="w-full px-3 py-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)]">
             {accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
           </select>
         </div>

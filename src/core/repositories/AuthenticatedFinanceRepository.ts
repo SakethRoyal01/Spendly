@@ -69,7 +69,7 @@ async function reloadSnapshotFromCloud(): Promise<void> {
 
 const readOnlyMethods = new Set<PropertyKey>([
   'getAccounts', 'getAccountById', 'getTransactions', 'getTransactionById',
-  'getTransfers', 'getSavingsPots', 'getBudgets', 'getBudgetByMonth',
+  'getTransfers', 'getSavingsPots', 'getSavingsContributions', 'getSavingsWithdrawals', 'getBudgets', 'getBudgetByMonth',
   'getRecurring', 'getOccurrences', 'getNotifications', 'getPreferences',
   'getLedgerEntries', 'exportFullBackup',
 ]);

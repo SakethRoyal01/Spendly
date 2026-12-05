@@ -75,7 +75,7 @@ export const ExpenseHistorySection: React.FC = () => {
 
   return (
     <section className="w-full max-w-2xl mx-auto my-8 sm:my-12">
-      <div className="bg-[var(--bg-surface)] rounded-3xl p-6 sm:p-8 border border-[var(--border-subtle)] shadow-xs">
+      <div className="bg-[var(--bg-surface)] rounded-2xl sm:rounded-3xl p-3.5 sm:p-8 border border-[var(--border-subtle)] shadow-xs">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-6 border-b border-[var(--border-subtle)] gap-3">
           <div>
@@ -225,10 +225,10 @@ export const ExpenseHistorySection: React.FC = () => {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="group flex items-center justify-between py-3.5 px-2 hover:bg-[var(--bg-secondary)]/40 rounded-2xl transition-colors"
+                    className="group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 py-3.5 px-2 hover:bg-[var(--bg-secondary)]/40 rounded-2xl transition-colors"
                   >
                     {/* Left: Date + Description + Category + Payment Method */}
-                    <div className="flex items-center gap-2.5 sm:gap-4 min-w-0 pr-3">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-4 min-w-0 pr-1 sm:pr-3">
                       <span className="text-xs font-mono font-bold text-[var(--text-disabled)] w-14 shrink-0 tabular-nums">
                         {formatDateShort(item.date)}
                       </span>
@@ -283,16 +283,16 @@ export const ExpenseHistorySection: React.FC = () => {
                     </div>
 
                     {/* Right: Amount + Actions */}
-                    <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 w-full sm:w-auto pl-[4.5rem] sm:pl-0">
                       <span className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)] tabular-nums">
                         {formatINR(item.amount)}
                       </span>
 
-                      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                         <button
                           type="button"
                           onClick={() => setModalExpense(item)}
-                          className="w-7 h-7 rounded-full bg-[var(--bg-input)] hover:bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer"
+                          className="w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-[var(--bg-input)] hover:bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer"
                           title="Edit expense details and payment method"
                         >
                           <Pencil className="w-3 h-3" />
@@ -300,7 +300,7 @@ export const ExpenseHistorySection: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setExpenseToDelete(item)}
-                          className="w-7 h-7 rounded-full bg-[var(--bg-input)] hover:bg-red-500/15 text-[var(--text-secondary)] hover:text-red-500 flex items-center justify-center transition-colors cursor-pointer"
+                          className="w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-[var(--bg-input)] hover:bg-red-500/15 text-[var(--text-secondary)] hover:text-red-500 flex items-center justify-center transition-colors cursor-pointer"
                           title="Delete expense"
                         >
                           <Trash2 className="w-3 h-3" />

@@ -18,8 +18,8 @@ export const MobileNav: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="md:hidden fixed bottom-6 left-0 right-0 z-40 flex justify-center pointer-events-none px-3 safe-area-pb">
-      <nav className="pointer-events-auto bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-2xl rounded-full p-1.5 flex items-center gap-1 backdrop-blur-md">
+    <div className="md:hidden fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-0 right-0 z-40 flex justify-center pointer-events-none px-2 sm:px-3">
+      <nav className="pointer-events-auto bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-2xl rounded-full p-1.5 flex items-center gap-1 backdrop-blur-md max-w-full">
         {MOBILE_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
 
@@ -57,7 +57,7 @@ export const MobileNav: React.FC = () => {
               onClick={handleClick}
               aria-label={item.name}
               title={item.name}
-              className={`relative flex items-center justify-center transition-all duration-150 rounded-full cursor-pointer ${
+              className={`relative flex items-center justify-center min-w-10 min-h-10 transition-all duration-150 rounded-full cursor-pointer ${
                 isItemActive
                   ? 'bg-[#484848] text-white px-4 py-2.5 shadow-xs'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-2.5'
