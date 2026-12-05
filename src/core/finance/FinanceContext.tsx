@@ -38,6 +38,8 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [ledgerEntries, setLedgerEntries] = useState<LedgerEntry[]>([]);
   const [savingsPots, setSavingsPots] = useState<SavingsPot[]>([]);
+  const [savingsContributions, setSavingsContributions] = useState<SavingsContribution[]>([]);
+  const [savingsWithdrawals, setSavingsWithdrawals] = useState<SavingsWithdrawal[]>([]);
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [recurring, setRecurring] = useState<RecurringTransaction[]>([]);
   const [notifications, setNotifications] = useState<FinancialNotification[]>([]);
@@ -87,6 +89,8 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         txs,
         trfs,
         pots,
+        contributions,
+        withdrawals,
         bdgs,
         rcr,
         notifs,
@@ -97,6 +101,8 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         financeRepository.getTransactions(),
         financeRepository.getTransfers(),
         financeRepository.getSavingsPots(),
+        financeRepository.getSavingsContributions(),
+        financeRepository.getSavingsWithdrawals(),
         financeRepository.getBudgets(),
         financeRepository.getRecurring(),
         financeRepository.getNotifications(),
@@ -108,6 +114,8 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setTransactions(txs);
       setTransfers(trfs);
       setSavingsPots(pots);
+      setSavingsContributions(contributions);
+      setSavingsWithdrawals(withdrawals);
       setBudgets(bdgs);
       setRecurring(rcr);
       setNotifications(notifs);
@@ -568,6 +576,38 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [refreshData, showToast]
   );
 
+  const updateSavingsContribution = useCallback(
+    async (id: string, updates: Partial<Pick<SavingsContribution, 'sourceAccountId' | 'amount' | 'date' | 'note'>>): Promise<SavingsContribution> => {
+      try {
+        const updated = await financeRepository.updateSavingsContribution(id, updates);
+        await refreshData();
+        showToast('Savings contribution updated and balances adjusted');
+        return updated;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Failed to update contribution';
+        showToast(msg, 'error');
+        throw err;
+      }
+    },
+    [refreshData, showToast]
+  );
+
+  const updateSavingsWithdrawal = useCallback(
+    async (id: string, updates: Partial<Pick<SavingsWithdrawal, 'destinationAccountId' | 'amount' | 'date' | 'note'>>): Promise<SavingsWithdrawal> => {
+      try {
+        const updated = await financeRepository.updateSavingsWithdrawal(id, updates);
+        await refreshData();
+        showToast('Savings withdrawal updated and balances adjusted');
+        return updated;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Failed to update withdrawal';
+        showToast(msg, 'error');
+        throw err;
+      }
+    },
+    [refreshData, showToast]
+  );
+
   const saveBudget = useCallback(
     async (input: Omit<Budget, 'id' | 'createdAt' | 'updatedAt'>): Promise<Budget> => {
       const saved = await financeRepository.saveBudget(input);
@@ -692,6 +732,8 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         incomes,
         changeTransactions,
         savingsPots,
+        savingsContributions,
+        savingsWithdrawals,
         budgets,
         currentBudget,
         recurring,
@@ -739,6 +781,8 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         archiveSavingsPot,
         contributeToSavings,
         withdrawFromSavings,
+        updateSavingsContribution,
+        updateSavingsWithdrawal,
         saveBudget,
         createRecurring,
         updateRecurring,
