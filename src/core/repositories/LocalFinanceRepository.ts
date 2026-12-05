@@ -968,6 +968,138 @@ export class LocalFinanceRepository implements FinanceRepository {
     return withdrawal;
   }
 
+  async getSavingsContributions(): Promise<SavingsContribution[]> {
+    await this.initialize();
+    return safeStorage.get<SavingsContribution[]>(KEYS.SAVINGS_CONTRIBUTIONS, []);
+  }
+
+  async getSavingsWithdrawals(): Promise<SavingsWithdrawal[]> {
+    await this.initialize();
+    return safeStorage.get<SavingsWithdrawal[]>(KEYS.SAVINGS_WITHDRAWALS, []);
+  }
+
+  async updateSavingsContribution(
+    id: string,
+    updates: Partial<Pick<SavingsContribution, 'sourceAccountId' | 'amount' | 'date' | 'note'>>
+  ): Promise<SavingsContribution> {
+    await this.initialize();
+    const contributions = safeStorage.get<SavingsContribution[]>(KEYS.SAVINGS_CONTRIBUTIONS, []);
+    const index = contributions.findIndex((item) => item.id === id);
+    if (index < 0) throw new Error('Savings contribution not found');
+
+    const existing = contributions[index];
+    const amount = updates.amount === undefined ? existing.amount : Number(updates.amount);
+    if (!Number.isFinite(amount) || amount <= 0) throw new Error('Contribution amount must be greater than 0');
+
+    const accounts = await this.getAllAccounts();
+    const pots = await this.getAllSavingsPots();
+    const potIndex = pots.findIndex((pot) => pot.id === existing.potId);
+    const oldAccountIndex = accounts.findIndex((account) => account.id === existing.sourceAccountId);
+    const newAccountId = updates.sourceAccountId ?? existing.sourceAccountId;
+    const newAccountIndex = accounts.findIndex((account) => account.id === newAccountId);
+    if (potIndex < 0) throw new Error('Savings pot not found');
+    if (oldAccountIndex < 0 || newAccountIndex < 0) throw new Error('Wallet not found');
+
+    const now = new Date().toISOString();
+    // Reverse the old contribution, then apply the edited contribution.
+    accounts[oldAccountIndex].currentBalance = addRupees(accounts[oldAccountIndex].currentBalance, existing.amount);
+    pots[potIndex].currentAmount = subtractRupees(pots[potIndex].currentAmount, existing.amount);
+    accounts[newAccountIndex].currentBalance = subtractRupees(accounts[newAccountIndex].currentBalance, amount);
+    pots[potIndex].currentAmount = addRupees(pots[potIndex].currentAmount, amount);
+    accounts[oldAccountIndex].updatedAt = now;
+    accounts[newAccountIndex].updatedAt = now;
+    pots[potIndex].updatedAt = now;
+
+    const updated: SavingsContribution = {
+      ...existing,
+      sourceAccountId: newAccountId,
+      amount: Math.round(amount * 100) / 100,
+      date: updates.date ?? existing.date,
+      note: updates.note === undefined ? existing.note : updates.note?.trim() || undefined,
+    };
+    contributions[index] = updated;
+    const ledger = safeStorage.get<LedgerEntry[]>(KEYS.LEDGER, []);
+    const ledgerIndex = ledger.findIndex((entry) => entry.referenceId === id && entry.type === 'savings_contribution');
+    if (ledgerIndex >= 0) {
+      ledger[ledgerIndex] = {
+        ...ledger[ledgerIndex],
+        accountId: newAccountId,
+        amount: -updated.amount,
+        date: updated.date,
+        description: `Contribution to ${pots[potIndex].name}`,
+      };
+    }
+
+    safeStorage.set(KEYS.SAVINGS_CONTRIBUTIONS, contributions);
+    safeStorage.set(KEYS.ACCOUNTS, accounts);
+    safeStorage.set(KEYS.SAVINGS, pots);
+    safeStorage.set(KEYS.LEDGER, ledger);
+    return updated;
+  }
+
+  async updateSavingsWithdrawal(
+    id: string,
+    updates: Partial<Pick<SavingsWithdrawal, 'destinationAccountId' | 'amount' | 'date' | 'note'>>
+  ): Promise<SavingsWithdrawal> {
+    await this.initialize();
+    const withdrawals = safeStorage.get<SavingsWithdrawal[]>(KEYS.SAVINGS_WITHDRAWALS, []);
+    const index = withdrawals.findIndex((item) => item.id === id);
+    if (index < 0) throw new Error('Savings withdrawal not found');
+
+    const existing = withdrawals[index];
+    const amount = updates.amount === undefined ? existing.amount : Number(updates.amount);
+    if (!Number.isFinite(amount) || amount <= 0) throw new Error('Withdrawal amount must be greater than 0');
+
+    const accounts = await this.getAllAccounts();
+    const pots = await this.getAllSavingsPots();
+    const potIndex = pots.findIndex((pot) => pot.id === existing.potId);
+    const oldAccountIndex = accounts.findIndex((account) => account.id === existing.destinationAccountId);
+    const newAccountId = updates.destinationAccountId ?? existing.destinationAccountId;
+    const newAccountIndex = accounts.findIndex((account) => account.id === newAccountId);
+    if (potIndex < 0) throw new Error('Savings pot not found');
+    if (oldAccountIndex < 0 || newAccountIndex < 0) throw new Error('Wallet not found');
+
+    // Reverse the old withdrawal before validating and applying its replacement.
+    const availableAfterReversal = addRupees(pots[potIndex].currentAmount, existing.amount);
+    if (availableAfterReversal < amount) {
+      throw new Error(`Insufficient funds in savings pot. Available after reversing this record: ₹${availableAfterReversal}`);
+    }
+
+    const now = new Date().toISOString();
+    pots[potIndex].currentAmount = subtractRupees(availableAfterReversal, amount);
+    accounts[oldAccountIndex].currentBalance = subtractRupees(accounts[oldAccountIndex].currentBalance, existing.amount);
+    accounts[newAccountIndex].currentBalance = addRupees(accounts[newAccountIndex].currentBalance, amount);
+    pots[potIndex].updatedAt = now;
+    accounts[oldAccountIndex].updatedAt = now;
+    accounts[newAccountIndex].updatedAt = now;
+
+    const updated: SavingsWithdrawal = {
+      ...existing,
+      destinationAccountId: newAccountId,
+      amount: Math.round(amount * 100) / 100,
+      date: updates.date ?? existing.date,
+      note: updates.note === undefined ? existing.note : updates.note?.trim() || undefined,
+    };
+    withdrawals[index] = updated;
+    const ledger = safeStorage.get<LedgerEntry[]>(KEYS.LEDGER, []);
+    const ledgerIndex = ledger.findIndex((entry) => entry.referenceId === id && entry.type === 'savings_withdrawal');
+    if (ledgerIndex >= 0) {
+      ledger[ledgerIndex] = {
+        ...ledger[ledgerIndex],
+        accountId: newAccountId,
+        amount: updated.amount,
+        date: updated.date,
+        description: `Withdrawal from ${pots[potIndex].name}`,
+      };
+    }
+
+    safeStorage.set(KEYS.SAVINGS_WITHDRAWALS, withdrawals);
+    safeStorage.set(KEYS.ACCOUNTS, accounts);
+    safeStorage.set(KEYS.SAVINGS, pots);
+    safeStorage.set(KEYS.LEDGER, ledger);
+    return updated;
+  }
+
   // --- BUDGETS ---
 
   async getBudgets(): Promise<Budget[]> {
